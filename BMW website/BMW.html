@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BMW — Demo Showroom (Animated, Full Feature)</title>
+  <meta name="description" content="Demo BMW-style showroom — hero, models, configurator, gallery, finance, contact with scroll animations." />
+  <!-- AOS animation library (CDN) -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <style>
+    /* ---------- Root & Reset ---------- */
+    :root{
+      --bg0:#02060b;
+      --bg1:#041229;
+      --card: rgba(255,255,255,0.03);
+      --muted:#9fb0cb;
+      --accent:#0f58b0;
+      --glass: rgba(255,255,255,0.02);
+      --glass-2: rgba(255,255,255,0.025);
+      --radius:12px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color-scheme: dark;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg0),var(--bg1));color:#eaf3ff;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    .container{max-width:1200px;margin:0 auto;padding:26px}
+    .muted{color:var(--muted)}
+    button{cursor:pointer}
+    /* ---------- Header / Navbar ---------- */
+    .site-header{
+      position:sticky;top:0;z-index:80;padding:14px 0;background:linear-gradient(180deg, rgba(2,6,10,0.45), rgba(2,6,10,0.12));backdrop-filter: blur(6px);border-bottom:1px solid rgba(255,255,255,0.02)
+    }
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:1200px;margin:0 auto;padding:0 18px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(90deg,#fff,#cfe0ff);display:flex;align-items:center;justify-content:center;color:#012040;font-weight:800}
+    nav ul{display:flex;gap:14px;list-style:none;margin:0;padding:0;align-items:center}
+    nav a{padding:8px 10px;border-radius:8px;color:var(--muted);font-weight:600;transition:all .2s}
+    nav a:hover{color:#fff;background:rgba(255,255,255,0.02)}
+    nav a.active{color:white;background:linear-gradient(90deg,var(--accent),#2b6fb3)}
+    .nav-actions{display:flex;gap:10px;align-items:center}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),#2b6fb3);padding:9px 14px;border-radius:10px;color:white;font-weight:700;border:none}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;color:var(--muted)}
+    /* ---------- Hero ---------- */
+    .hero{
+      margin-top:18px;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:1fr 420px;gap:18px;align-items:stretch;min-height:520px;
+      max-width:1200px;margin-left:auto;margin-right:auto;padding:0 18px;
+    }
+    .hero-left{
+      position:relative;min-height:520px;border-radius:14px;overflow:hidden;background-size:cover;background-position:center center;display:flex;flex-direction:column;justify-content:flex-end;padding:40px;
+    }
+    .hero-overlay{position:absolute;inset:0;background:linear-gradient(180deg, rgba(2,6,10,0.05), rgba(2,6,10,0.6))}
+    .hero-kicker{color:var(--muted);font-weight:700;z-index:2}
+    .hero-title{font-size:44px;line-height:1.02;margin:6px 0 10px;z-index:2}
+    .hero-sub{color:var(--muted);max-width:680px;z-index:2}
+    .hero-ctas{display:flex;gap:12px;margin-top:12px;z-index:2}
+    .hero-meta{display:flex;gap:10px;margin-top:18px;z-index:2;flex-wrap:wrap}
+    .hero-pill{background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:10px;font-weight:700}
+    /* ---------- Configurator (right column) ---------- */
+    .config{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;display:flex;flex-direction:column;gap:12px;height:100%;
+    }
+    .cfg-preview{border-radius:10px;overflow:hidden;background:var(--glass-2);padding:12px;text-align:center}
+    .cfg-preview img{width:100%;height:240px;object-fit:cover;border-radius:8px}
+    .swatches{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+    .swatch{width:44px;height:28px;border-radius:8px;border:2px solid rgba(255,255,255,0.045);cursor:pointer}
+    .specs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+    .spec-card{background:rgba(255,255,255,0.02);padding:10px;border-radius:8px}
+    /* ---------- Section common ---------- */
+    section.content{padding:34px 0}
+    .section-title{display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:12px}
+    .card{background:var(--card);padding:14px;border-radius:12px;transition:transform .25s, box-shadow .25s}
+    .card:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(2,6,10,0.6)}
+    .card img{height:160px;object-fit:cover;border-radius:8px}
+    /* ---------- Features ---------- */
+    .feature-list{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+    .feature{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:10px;flex:1;min-width:180px;display:flex;gap:12px;align-items:center}
+    .feature .icon{width:56px;height:56px;border-radius:10px;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;font-weight:800}
+    /* ---------- Gallery ---------- */
+    .gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+    .gallery-grid .pill{position:relative;overflow:hidden;border-radius:12px;cursor:pointer;border:1px solid rgba(255,255,255,0.03)}
+    .gallery-grid .pill img{width:100%;height:160px;object-fit:cover;display:block;transition:transform .35s}
+    .gallery-grid .pill:hover img{transform:scale(1.05)}
+    /* ---------- Finance ---------- */
+    .finance{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:10px}
+    .calc-inputs{display:grid;gap:8px}
+    .emibox{background:rgba(255,255,255,0.02);padding:14px;border-radius:10px}
+    /* ---------- Contact ---------- */
+    .contact-grid{display:grid;grid-template-columns:1fr 380px;gap:12px;margin-top:12px}
+    form .row{display:flex;gap:8px}
+    input, select, textarea{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:10px;border-radius:8px;color:inherit}
+    /* ---------- Footer ---------- */
+    footer.site-footer{margin-top:26px;padding:18px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    /* ---------- Lightbox ---------- */
+    .lightbox{position:fixed;inset:0;display:none;background:rgba(0,0,0,0.9);align-items:center;justify-content:center;padding:20px;z-index:120}
+    .lightbox.open{display:flex}
+    .lightbox img{max-width:95%;max-height:92%;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+    /* ---------- Small screens ---------- */
+    @media(max-width:1100px){.gallery-grid{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr 360px}}
+    @media(max-width:800px){.hero{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.gallery-grid{grid-template-columns:repeat(2,1fr)}.finance{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr}}
+    @media(max-width:480px){.gallery-grid .pill img{height:120px}}
+    /* ---------- small sweet animation helpers ---------- */
+    .fade-in-up{opacity:0;transform:translateY(16px);transition:all .6s cubic-bezier(.2,.9,.2,1)}
+    .in-view{opacity:1;transform:none}
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="site-header" role="banner">
+    <div class="nav-inner">
+      <div class="brand" title="Demo BMW Showroom">
+        <div class="logo">BMW</div>
+        <div>
+          <div style="font-weight:800">Demo BMW Showroom</div>
+          <div class="muted" style="font-size:12px">Animated demo — replace images & data for production</div>
+        </div>
+      </div>
+
+      <nav aria-label="Primary navigation">
+        <ul id="navLinks">
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="#models" class="nav-link">Models</a></li>
+          <li><a href="#gallery" class="nav-link">Gallery</a></li>
+          <li><a href="#features" class="nav-link">Features</a></li>
+          <li><a href="#finance" class="nav-link">Finance</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn-ghost" onclick="document.querySelector('#contact').scrollIntoView({behavior:'smooth'})">Find Dealer</button>
+        <button class="btn-primary" onclick="document.querySelector('#contact').scrollIntoView({behavior:'smooth'})">Book Test Drive</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO + CONFIG -->
+  <main class="container" id="main">
+    <section id="home" class="hero" aria-label="hero section" data-aos="fade-up" data-aos-duration="900">
+      <div id="hero-left" class="hero-left" style="background-image:url('https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg')">
+        <div class="hero-overlay" aria-hidden="true"></div>
+        <div style="position:relative;z-index:2">
+          <div class="hero-kicker">THE ULTIMATE DRIVING MACHINE</div>
+          <h1 class="hero-title" id="animatedTitle">BMW M Series — Performance & Precision</h1>
+          <p class="hero-sub muted">Experience precision engineering, motorsport DNA and luxury finishes. Configure your model, explore the gallery, and estimate financing — all in this demo showroom.</p>
+
+          <div class="hero-ctas">
+            <button class="btn-primary" onclick="document.querySelector('#models').scrollIntoView({behavior:'smooth'})">Explore Models</button>
+            <button class="btn-ghost" onclick="document.querySelector('#gallery').scrollIntoView({behavior:'smooth'})">View Gallery</button>
+          </div>
+
+          <div class="hero-meta">
+            <div class="hero-pill">Model: <strong id="hero-model">BMW M3</strong></div>
+            <div class="hero-pill">From: <strong id="hero-price">₹12,000,000</strong></div>
+            <div class="hero-pill muted">Delivery: 4–8 weeks (demo)</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="config" data-aos="fade-left" data-aos-duration="900" aria-label="configurator">
+        <h4 style="margin:0">Configurator</h4>
+        <div class="muted">Pick model, exterior color and quick options</div>
+
+        <div class="cfg-preview" style="margin-top:8px">
+          <img id="cfg-preview" src="https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg" alt="Car preview">
+        </div>
+
+        <div>
+          <label class="muted">Model</label>
+          <select id="cfg-model" aria-label="Choose model">
+            <option value="m3" data-price="12000000" data-img="https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg">BMW M3</option>
+            <option value="x5" data-price="9000000" data-img="https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg">BMW X5</option>
+            <option value="i8" data-price="18000000" data-img="https://images.pexels.com/photos/1402787/pexels-photo-1402787.jpeg">BMW i8</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="muted">Exterior color</label>
+          <div class="swatches" id="swatches">
+            <div class="swatch" data-img="https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg" title="Alpine White" style="background:#f4f6f8"></div>
+            <div class="swatch" data-img="https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg" title="Mineral Grey" style="background:#6b6f76"></div>
+            <div class="swatch" data-img="https://images.pexels.com/photos/1402787/pexels-photo-1402787.jpeg" title="Black Sapphire" style="background:#0b0b0f"></div>
+            <div class="swatch" data-img="https://images.pexels.com/photos/210019/pexels-photo-210019.jpeg" title="Long Beach Blue" style="background:#0f3c82"></div>
+            <div class="swatch" data-img="https://images.pexels.com/photos/279607/pexels-photo-279607.jpeg" title="Melbourne Red" style="background:#a01b1b"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="cfg-book" class="btn-primary" style="flex:1">Book Test Drive</button>
+          <button id="cfg-compare" class="btn-ghost">Compare</button>
+        </div>
+
+        <div style="margin-top:8px">
+          <div class="muted">Quick specs</div>
+          <div class="specs-grid" id="quick-specs">
+            <div class="spec-card"><strong>Power</strong><div class="muted">510 hp</div></div>
+            <div class="spec-card"><strong>0–100</strong><div class="muted">3.9 s</div></div>
+            <div class="spec-card"><strong>Drive</strong><div class="muted">RWD</div></div>
+            <div class="spec-card"><strong>Engine</strong><div class="muted">3.0L I6 TT</div></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- MODELS -->
+    <section id="models" class="content" data-aos="fade-up" data-aos-duration="900">
+      <div class="section-title">
+        <h2>Models</h2>
+        <div class="muted">From sporty M-series to efficient electrified models</div>
+      </div>
+
+      <div class="cards">
+        <article class="card" data-aos="zoom-in" data-aos-duration="700">
+          <img src="https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg" alt="BMW M Series">
+          <h3>M Series</h3>
+          <p class="muted">High-performance, track-capable cars with motorsport engineering.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+            <div><strong>From ₹12,000,000</strong></div>
+            <button class="btn-primary" onclick="selectModelFromCard('m3')">Configure</button>
+          </div>
+        </article>
+
+        <article class="card" data-aos="zoom-in" data-aos-duration="800">
+          <img src="https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg" alt="BMW X Series">
+          <h3>X Series</h3>
+          <p class="muted">Luxury SUVs with flexible interiors and strong road presence.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+            <div><strong>From ₹9,000,000</strong></div>
+            <button class="btn-primary" onclick="selectModelFromCard('x5')">Configure</button>
+          </div>
+        </article>
+
+        <article class="card" data-aos="zoom-in" data-aos-duration="900">
+          <img src="https://images.pexels.com/photos/1402787/pexels-photo-1402787.jpeg" alt="BMW i Series">
+          <h3>i & Hybrid</h3>
+          <p class="muted">Electric and hybrid models focusing on efficiency & tech.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+            <div><strong>From ₹18,000,000</strong></div>
+            <button class="btn-primary" onclick="selectModelFromCard('i8')">Configure</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="content" data-aos="fade-up" data-aos-duration="900">
+      <div class="section-title">
+        <h2>Features & Technology</h2>
+        <div class="muted">Engineering, comfort and safety combined</div>
+      </div>
+
+      <div class="feature-list">
+        <div class="feature" data-aos="fade-right" data-aos-duration="700">
+          <div class="icon">P</div>
+          <div>
+            <h4>Performance</h4>
+            <p class="muted">Twin-turbo engines, adaptive suspension and race-bred dynamics.</p>
+          </div>
+        </div>
+
+        <div class="feature" data-aos="fade-right" data-aos-duration="800">
+          <div class="icon">L</div>
+          <div>
+            <h4>Luxury</h4>
+            <p class="muted">Premium materials, adaptive ambient light and handcrafted comforts.</p>
+          </div>
+        </div>
+
+        <div class="feature" data-aos="fade-right" data-aos-duration="900">
+          <div class="icon">T</div>
+          <div>
+            <h4>Technology</h4>
+            <p class="muted">Curved displays, smart assistants, and over-the-air updates.</p>
+          </div>
+        </div>
+
+        <div class="feature" data-aos="fade-right" data-aos-duration="1000">
+          <div class="icon">S</div>
+          <div>
+            <h4>Safety</h4>
+            <p class="muted">Active driving assistance and a reinforced safety cell for protection.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY (8 images) -->
+    <section id="gallery" class="content" data-aos="fade-up" data-aos-duration="900">
+      <div class="section-title">
+        <h2>Gallery</h2>
+        <div class="muted">Click any image to enlarge</div>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid">
+        <div class="pill" data-aos="fade-up" data-aos-duration="600"><img src="https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg" alt="Gallery 1" data-full="https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg"></div>
+        <div class="pill" data-aos="fade-up" data-aos-duration="700"><img src="https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg" alt="Gallery 2" data-full="https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg"></div>
+        <div class="pill" data-aos="fade-up" data-aos-duration="800"><img src="https://images.pexels.com/photos/1402787/pexels-photo-1402787.jpeg" alt="Gallery 3" data-full="https://images.pexels.com/photos/1402787/pexels-photo-1402787.jpeg"></div>
+        <div class="pill" data-aos="fade-up" data-aos-duration="900"><img src="https://images.pexels.com/photos/210019/pexels-photo-210019.jpeg" alt="Gallery 4" data-full="https://images.pexels.com/photos/210019/pexels-photo-210019.jpeg"></div>
+        <div class="pill" data-aos="fade-up" data-aos-duration="1000"><img src="https://images.pexels.com/photos/279607/pexels-photo-279607.jpeg" alt="Gallery 5" data-full="https://images.pexels.com/photos/279607/pexels-photo-279607.jpeg"></div>
+        <div class="pill" data-aos="fade-up" data-aos-duration="1100"><img src="https://images.pexels.com/photos/164634/pexels-photo-164634.jpeg" alt="Gallery 6" data-full="https://images.pexels.com/photos/164634/pexels-photo-164634.jpeg"></div>
+        <div class="pill" data-aos="fade-up" data-aos-duration="1200"><img src="https://images.pexels.com/photos/157386/pexels-photo-157386.jpeg" alt="Gallery 7" data-full="https://images.pexels.com/photos/157386/pexels-photo-157386.jpeg"></div>
+        <div class="pill" data-aos="fade-up" data-aos-duration="1300"><img src="https://images.pexels.com/photos/210019/pexels-photo-210019.jpeg" alt="Gallery 8" data-full="https://images.pexels.com/photos/210019/pexels-photo-210019.jpeg"></div>
+      </div>
+    </section>
+
+    <!-- FINANCE / EMI -->
+    <section id="finance" class="content" data-aos="fade-up" data-aos-duration="900">
+      <div class="section-title">
+        <h2>Finance & EMI Calculator</h2>
+        <div class="muted">Estimate monthly payments in seconds</div>
+      </div>
+
+      <div class="finance">
+        <div class="card">
+          <div class="calc-inputs">
+            <label class="muted">On-road price (₹)</label>
+            <input id="fin-price" type="number" value="12000000" min="100000" />
+            <label class="muted">Down payment (₹)</label>
+            <input id="fin-dp" type="number" value="2000000" min="0" />
+            <label class="muted">Loan term (years)</label>
+            <select id="fin-term"><option>1</option><option>3</option><option selected>5</option><option>7</option></select>
+            <label class="muted">Annual interest rate (%)</label>
+            <input id="fin-rate" type="number" step="0.1" value="8.5" />
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button id="calc-emi" class="btn-primary" style="flex:1">Calculate EMI</button>
+              <button id="clear-emi" class="btn-ghost">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="emibox">
+          <h4>Monthly Payment</h4>
+          <div style="margin-top:12px;font-size:22px"><strong>₹ <span id="emi-result">0</span></strong></div>
+          <div style="margin-top:10px" class="muted">Total payback: ₹ <span id="emi-total">0</span></div>
+          <div style="margin-top:6px" class="muted">Interest paid: ₹ <span id="emi-interest">0</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="content" data-aos="fade-up" data-aos-duration="900">
+      <div class="section-title">
+        <h2>Contact & Book a Test Drive</h2>
+        <div class="muted">We'll respond within 24 hours (demo)</div>
+      </div>
+
+      <div class="contact-grid">
+        <div>
+          <form id="contactForm" class="card" style="display:flex;flex-direction:column;gap:10px">
+            <input name="name" placeholder="Full name" required />
+            <input type="email" name="email" placeholder="Email" required />
+            <input name="phone" placeholder="Phone" />
+            <select name="model" id="contact-model">
+              <option>BMW M3</option>
+              <option>BMW X5</option>
+              <option>BMW i8</option>
+            </select>
+            <textarea name="msg" rows="4" placeholder="Message / preferred time"></textarea>
+            <div style="display:flex;gap:8px">
+              <button type="submit" class="btn-primary" style="flex:1">Send Request</button>
+              <button type="button" id="resetForm" class="btn-ghost">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="card">
+          <h4>Visit Our Demo Showroom</h4>
+          <p class="muted">Demo Address: Mumbai • Phone: +91 99999 99999</p>
+          <div style="margin-top:12px">
+            <strong>Office Hours</strong>
+            <div class="muted">Mon–Sat: 9:30 AM – 7:00 PM</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div>© Demo BMW Showroom — for educational/demo purposes only</div>
+      <div class="muted">Replace placeholders with licensed photography & official specs for production.</div>
+    </footer>
+  </main>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="Large view"/>
+  </div>
+
+  <!-- AOS lib -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    /* ------------------------------ Helpers ------------------------------ */
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+    const numberWithCommas = x => x ? x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",") : '0';
+
+    /* ------------------------------ AOS init ------------------------------ */
+    AOS.init({
+      duration: 750,
+      once: true,
+      offset: 80,
+      easing: 'ease-out-back'
+    });
+
+    /* ------------------------------ Configurator logic ------------------------------ */
+    const cfgModel = $('#cfg-model');
+    const cfgPreview = $('#cfg-preview');
+    const heroLeft = $('#hero-left');
+    const heroModelLabel = $('#hero-model');
+    const heroPrice = $('#hero-price');
+
+    function applyModelSelection(value) {
+      const opt = cfgModel.selectedOptions[0];
+      const img = opt.dataset.img;
+      const price = parseInt(opt.dataset.price || 12000000);
+      cfgPreview.src = img;
+      heroLeft.style.backgroundImage = `url('${img}')`;
+      heroModelLabel.textContent = opt.textContent;
+      heroPrice.textContent = '₹' + numberWithCommas(price);
+      // quick specs fill
+      const qs = $('#quick-specs');
+      if(value === 'm3'){
+        qs.innerHTML = '<div class="spec-card"><strong>Power</strong><div class="muted">510 hp</div></div><div class="spec-card"><strong>0–100</strong><div class="muted">3.9 s</div></div><div class="spec-card"><strong>Drive</strong><div class="muted">RWD</div></div><div class="spec-card"><strong>Engine</strong><div class="muted">3.0L I6 Twin Turbo</div></div>';
+      } else if(value === 'x5') {
+        qs.innerHTML = '<div class="spec-card"><strong>Power</strong><div class="muted">335 hp</div></div><div class="spec-card"><strong>0–100</strong><div class="muted">5.5 s</div></div><div class="spec-card"><strong>Drive</strong><div class="muted">AWD</div></div><div class="spec-card"><strong>Engine</strong><div class="muted">3.0L I6 Turbo</div></div>';
+      } else {
+        qs.innerHTML = '<div class="spec-card"><strong>Power</strong><div class="muted">357 hp</div></div><div class="spec-card"><strong>0–100</strong><div class="muted">4.4 s</div></div><div class="spec-card"><strong>Drive</strong><div class="muted">RWD</div></div><div class="spec-card"><strong>Engine</strong><div class="muted">Hybrid powertrain</div></div>';
+      }
+    }
+    cfgModel.addEventListener('change', ()=> applyModelSelection(cfgModel.value));
+    applyModelSelection(cfgModel.value);
+
+    // swatches clickable
+    $$('#swatches .swatch').forEach(s => {
+      s.addEventListener('click', () => {
+        const img = s.dataset.img;
+        if(img){
+          cfgPreview.src = img;
+          heroLeft.style.backgroundImage = `url('${img}')`;
+        }
+        $$('#swatches .swatch').forEach(x => x.style.outline = 'none');
+        s.style.outline = '3px solid rgba(255,255,255,0.06)';
+      });
+    });
+    // default outline
+    const d = $$('#swatches .swatch')[0];
+    if(d) d.click();
+
+    /* ------------------------------ Select model from cards ------------------------------ */
+    function selectModelFromCard(id) {
+      if(id === 'm3') cfgModel.value = 'm3';
+      if(id === 'x5') cfgModel.value = 'x5';
+      if(id === 'i8') cfgModel.value = 'i8';
+      applyModelSelection(cfgModel.value);
+      window.location.hash = '#home';
+    }
+    window.selectModelFromCard = selectModelFromCard;
+
+    /* ------------------------------ Gallery lightbox ------------------------------ */
+    const lightbox = $('#lightbox');
+    const lightImg = $('#lightbox-img');
+    $$('.gallery-grid .pill img').forEach(img => {
+      img.addEventListener('click', () => {
+        const full = img.dataset.full || img.src;
+        lightImg.src = full;
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden','false');
+      });
+    });
+    lightbox.addEventListener('click', () => {
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden','true');
+    });
+    document.addEventListener('keydown', (e) => { if(e.key === 'Escape') { lightbox.classList.remove('open'); } });
+
+    /* ------------------------------ EMI Calculator ------------------------------ */
+    const priceInput = $('#fin-price');
+    const dpInput = $('#fin-dp');
+    const termInput = $('#fin-term');
+    const rateInput = $('#fin-rate');
+    const emiBtn = $('#calc-emi');
+    const emiRes = $('#emi-result');
+    const emiTotal = $('#emi-total');
+    const emiInterest = $('#emi-interest');
+
+    function calcEMI() {
+      const principal = Number(priceInput.value) - Number(dpInput.value || 0);
+      const years = Number(termInput.value);
+      const months = years * 12;
+      const monthlyRate = (Number(rateInput.value) / 100) / 12;
+      if(principal <= 0 || months <= 0) {
+        emiRes.textContent = '0';
+        emiTotal.textContent = '0';
+        emiInterest.textContent = '0';
+        return;
+      }
+      const M = (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months));
+      const total = M * months;
+      const interest = total - principal;
+      emiRes.textContent = numberWithCommas(Math.round(M));
+      emiTotal.textContent = numberWithCommas(Math.round(total + Number(dpInput.value || 0)));
+      emiInterest.textContent = numberWithCommas(Math.round(interest));
+    }
+    emiBtn.addEventListener('click', calcEMI);
+    $('#clear-emi').addEventListener('click', () => {
+      priceInput.value = 12000000; dpInput.value = 2000000; termInput.value = 5; rateInput.value = 8.5;
+      emiRes.textContent = '0'; emiTotal.textContent = '0'; emiInterest.textContent = '0';
+    });
+
+    /* ------------------------------ Contact form (demo) ------------------------------ */
+    const contactForm = $('#contactForm');
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      // simple validation
+      const name = contactForm.name.value.trim();
+      const email = contactForm.email.value.trim();
+      if(!name || !email){ alert('Please enter name and email'); return; }
+      alert('Thanks! Your demo request was recorded locally. Replace with backend API for production.');
+      contactForm.reset();
+    });
+    $('#resetForm').addEventListener('click', ()=> contactForm.reset());
+
+    /* ------------------------------ Nav active link on scroll ------------------------------ */
+    const sections = $$('main section[id]');
+    const navLinks = $$('.nav-link');
+    function onScrollSpy() {
+      const scrollY = window.scrollY + 120;
+      sections.forEach(sec => {
+        const top = sec.offsetTop;
+        const h = sec.offsetHeight;
+        const id = sec.id;
+        const link = $(`a[href="#${id}"]`);
+        if(scrollY >= top && scrollY < top + h) {
+          navLinks.forEach(l => l.classList.remove('active'));
+          if(link) link.classList.add('active');
+        }
+      });
+    }
+    window.addEventListener('scroll', onScrollSpy, {passive:true});
+    onScrollSpy();
+
+    /* ------------------------------ Smooth scroll for nav links ------------------------------ */
+    $$('.nav-link').forEach(a => {
+      a.addEventListener('click', (e) => {
+        const href = a.getAttribute('href');
+        if(href && href.startsWith('#')) {
+          e.preventDefault();
+          const el = document.querySelector(href);
+          if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+        }
+      });
+    });
+
+    /* ------------------------------ Lazy image fallback ------------------------------ */
+    $$('img').forEach(img => {
+      img.addEventListener('error', () => {
+        img.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="100%" height="100%" fill="#031426"/><text x="50%" y="50%" fill="#9fb0cb" font-size="28" text-anchor="middle" dominant-baseline="middle">Image not available - replace</text></svg>';
+      });
+    });
+
+    /* ------------------------------ Small reveal (for older browsers / extra polish) ------------------------------ */
+    const faders = $$('.fade-in-up');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting) entry.target.classList.add('in-view');
+      });
+    }, {threshold:0.15});
+    faders.forEach(f => io.observe(f));
+  </script>
+</body>
+</html>
+
+
+
